@@ -1333,16 +1333,14 @@ init python:
     def next_item(current, total, step, skip=0):
         if total <= 0:
             return 0
-        # If there's only 1 item and it's the one we're supposed to skip, unequip (0)
         if total == 1 and skip == 1:
             return 0
 
-        # Calculate the next number (handles both +1 and -1)
         nextNumber = ((current - 1 + step) % total) + 1
-        # If it lands on the skipped number, step one more time
         if nextNumber == skip:
             nextNumber = ((nextNumber - 1 + step) % total) + 1
         return nextNumber
+
     base = ["Peri","base.png","None","Pericat Original", "Peri is an angel!~", 0]
     ## FORMAT FOR ITEM CREATION:
     ## ["name","filename.png","Closure","Source","AdditionalNotes",Layer,Multi-Sock (boolean)    
@@ -1380,10 +1378,9 @@ init python:
     sockright = [sockright1, sockright2, sockright3]
     accessories = [accessories1, accessories2]
 
-    ItemsList = [hat, outerwear, top, bottom, sockleft, sockright, accessories]
-    buttons = [ItemsList]
+    # Changed from list variables to string names so f-strings work
+    ItemsList = ["hat", "outerwear", "top", "undertop", "bottom", "sockleft", "sockright", "accessories"]
 
-    ## Unused as of now. Old code that counts how many items in each category.
     hat_count = len(hat)
     outerwear_count = len(outerwear)
     top_count = len(top)
@@ -1395,159 +1392,93 @@ init python:
 
     def get_clothes_layers():
         equipped = [base]
-
+        # Create a list of tuples (basically lists inside lists) containing the clothing category and the current number for that category
         slots = [
             (hat, current_hat_number),
             (outerwear, current_outerwear_number),
             (top, current_top_number),
-            (top, current_undertop_number),
+            (undertop, current_undertop_number),
             (bottom, current_bottom_number),
             (sockleft, current_sockleft_number),
             (sockright, current_sockright_number),
             (accessories, current_accessories_number),
         ]
 
+        # Takes in the values of slots and renames them as "category_list" and "current_num" for ease of reference. Repeats all code inside this block for each item in the slots list.
         for category_list, current_num in slots:
+        #Checks for each item in slots if current_(clothing)_number is not 0 (meaning nothing on) and less than or equal to the length of the category list
             if current_num > 0 and current_num <= len(category_list):
+        # Tack it onto the end of the equipped list.
                 equipped.append(category_list[current_num - 1])
-
+        # Sorts the equipped list by the layer number of the item index.
         return sorted(equipped, key=lambda item: item[5])
+#Create dressup screen
 screen dressup():
+    #imma be real i dont know how style_prefix works lol
     style_prefix "text"
-    ## This adds a background to the screen- in my case, I added a beach background
+    #Add the dressup background. Note that renpy does not necessarily need to know the path to the image if it is in the images folder. Just the name will do.
     add "dressup bg"
-    ## This is the character base! The transform is defined in script.rpy
-#    $ itemToChange = 
-    for clothingButton in ItemsList 
-        textbutton "<-" action
-        text "[clothingButton]"
-        textbutton "->" action
-    #text "hat_count: [hat_count] | current: [current_hat_number]" xalign 0.025 yalign 0.025 size 20
-    text "Hat" xcenter 0.7 yalign 0.15 size 38
-    textbutton "<-" action [
-        SetVariable("current_hat_number", next_item(current_hat_number, hat_count, -1,)),
-        SetVariable("current_clothing","hat")
-        ]: 
-        sensitive (hat_count > 0) xalign 0.6 yalign 0.15
-    textbutton "->" action [
-        SetVariable("current_hat_number", next_item(current_hat_number, hat_count, 1,)),
-        SetVariable("current_clothing","hat")
-        ]: 
-        sensitive (hat_count > 0) xalign 0.8 yalign 0.15
-    textbutton "x" action [
-        SetVariable("current_hat_number", 0), SetVariable("current_clothing","hat")] xalign 0.83 yalign 0.139 text_size 50
 
-    #text "outerwear_count: [outerwear_count] | current: [current_outerwear_number]" xalign 0.025 yalign 0.1 size 20
-    text "Outerwear" xcenter 0.7 yalign 0.225 size 38
-    textbutton "<-" action [
-        SetVariable("current_outerwear_number", next_item(current_outerwear_number, outerwear_count, -1)),
-        SetVariable("current_clothing","outerwear")
-        ]: 
-        sensitive (outerwear_count > 0) xalign 0.6 yalign 0.225
-    textbutton "->" action [
-        SetVariable("current_outerwear_number", next_item(current_outerwear_number, outerwear_count, 1)),
-        SetVariable("current_clothing","outerwear")
-        ]: 
-        sensitive (outerwear_count > 0) xalign 0.8 yalign 0.225
-    textbutton "x" action [
-        SetVariable("current_outerwear_number", 0), SetVariable("current_clothing","outerwear")] xalign 0.83 yalign 0.214 text_size 50
+    # Create a variable named "clothingButton" that runs code for each item in ItemsList 
+    for clothingButton in ItemsList:
+        # Define variables for ease of reference.
+        #The  
+        $ cur_var = f"current_{clothingButton}_number"
+        $ cur_val = getattr(store, cur_var)
+        $ count_val = getattr(store, f"{clothingButton}_count")
+        $ cur_yalign = 0.12 + (ItemsList.index(clothingButton) * 0.091)
 
-    #text "top_count: [top_count] | current: [current_top_number]" xalign 0.025 yalign 0.05 size 20
-    text "Top" xcenter 0.7 yalign 0.3 size 38
-    textbutton "<-" action [
-        SetVariable("current_top_number", next_item(current_top_number, top_count, -1, current_undertop_number)),
-        SetVariable("current_clothing","top")
-        ]: 
-        sensitive (top_count > 0) xalign 0.6 yalign 0.3
-    textbutton "->" action [
-        SetVariable("current_top_number", next_item(current_top_number, top_count, 1, current_undertop_number)),
-        SetVariable("current_clothing","top")
-        ]: 
-        sensitive (top_count > 0) xalign 0.8 yalign 0.3
-    textbutton "x" action [
-        SetVariable("current_top_number", 0), SetVariable("current_clothing","top")] xalign 0.83 yalign 0.29 text_size 50
-    # Swaps Top and Secondary Tops
-    textbutton "Swap Tops!" action [
-        SetVariable("current_top_number", current_undertop_number), SetVariable("current_undertop_number", current_top_number)] xalign 0.95 yalign 0.26
+        textbutton "<-":
+            action [
+                SetVariable(cur_var, next_item(cur_val, count_val, -1)),
+                SetVariable("current_clothing", clothingButton)
+            ]
+            sensitive (count_val > 0)
+            xcenter 0.6 yalign cur_yalign
+
+        text "[clothingButton.title()]" xcenter 0.7 yalign cur_yalign size 50
+
+        textbutton "->":
+            action [
+                SetVariable(cur_var, next_item(cur_val, count_val, 1)),
+                SetVariable("current_clothing", clothingButton)
+            ]
+            sensitive (count_val > 0)
+            xcenter 0.8 yalign cur_yalign
+
+        textbutton "X":
+            action [
+                SetVariable(cur_var, 0),
+                SetVariable("current_clothing", "None")
+            ]
+            xcenter 0.84 yalign cur_yalign text_size 55
+    textbutton "Swap\nTops!":
+        action [
+            SetVariable("current_top_number", current_undertop_number), SetVariable("current_undertop_number", current_top_number)
+        ]
+        xcenter 0.9 ycenter 0.355 text_size 40
+
+    textbutton "Randomize!":
+        action [
+            SetVariable("current_top_number", current_undertop_number), SetVariable("current_undertop_number", current_top_number)
+        ]
+        xcenter 0.9 ycenter 0.355 text_size 40
     
-    #text "undertop_count: [undertop_count] | current: [current_undertop_number]" xalign 0.025 yalign 0.075 size 20
-    text "Secondary Top" xcenter 0.7 yalign 0.375 size 38
-    textbutton "<-" action [
-        SetVariable("current_undertop_number", next_item(current_undertop_number, undertop_count, -1, current_top_number))
-        ]: 
-        sensitive (undertop_count > 0) xalign 0.6 yalign 0.375
-    textbutton "->" action [
-        SetVariable("current_undertop_number", next_item(current_undertop_number, undertop_count, 1, current_top_number))
-        ]: 
-        sensitive (undertop_count > 0) xalign 0.8 yalign 0.375
-    textbutton "x" action [
-        SetVariable("current_undertop_number", 0), SetVariable("current_clothing","undertop")] xalign 0.83 yalign 0.368 text_size 50
-
-
-    #text "bottom_count: [bottom_count] | current: [current_bottom_number]" xalign 0.025 yalign 0.125 size 20
-    text "Bottoms" xcenter 0.7 yalign 0.45 size 38
-    textbutton "<-" action [
-        SetVariable("current_bottom_number", next_item(current_bottom_number, bottom_count, -1,)),
-        SetVariable("current_clothing","bottom")
-        ]: 
-        sensitive (bottom_count > 0) xalign 0.6 yalign 0.45
-    textbutton "->" action [
-        SetVariable("current_bottom_number", next_item(current_bottom_number, bottom_count, 1,)),
-        SetVariable("current_clothing","bottom")
-        ]: 
-        sensitive (bottom_count > 0) xalign 0.8 yalign 0.45
-    textbutton "x" action [
-        SetVariable("current_bottom_number", 0), SetVariable("current_clothing","bottom")] xalign 0.83 yalign 0.445 text_size 50
-
-    #text "sockleft_count: [sockleft_count] | current: [current_sockleft_number]" xalign 0.025 yalign 0.15 size 20
-    text "Sock Left" xcenter 0.7 yalign 0.525 size 38
-    textbutton "<-" action [
-        SetVariable("current_sockleft_number", next_item(current_sockleft_number, sockleft_count, -1,)),
-        SetVariable("current_clothing","sockleft")
-        ]: 
-        sensitive (sockleft_count > 0) xalign 0.6 yalign 0.525
-    textbutton "->" action [
-        SetVariable("current_sockleft_number", next_item(current_sockleft_number, sockleft_count, 1,)),
-        SetVariable("current_clothing","sockleft")
-        ]: 
-        sensitive (sockleft_count > 0) xalign 0.8 yalign 0.525
-    textbutton "x" action [
-        SetVariable("current_sockleft_number", 0), SetVariable("current_clothing","sockleft")] xalign 0.83 yalign 0.523 text_size 50
-
-    #text "sockright_count: [sockright_count] | current: [current_sockright_number]" xalign 0.025 yalign 0.175 size 20
-    text "Sock Right" xcenter 0.7 yalign 0.6 size 38
-    textbutton "<-" action [
-        SetVariable("current_sockright_number", next_item(current_sockright_number, sockright_count, -1,)),
-        SetVariable("current_clothing","sockright")
-        ]: 
-        sensitive (sockright_count > 0) xalign 0.6 yalign 0.6
-    textbutton "->" action [
-        SetVariable("current_sockright_number", next_item(current_sockright_number, sockright_count, 1,)),
-        SetVariable("current_clothing","sockright")
-        ]: 
-        sensitive (sockright_count > 0) xalign 0.8 yalign 0.6
-    textbutton "x" action [
-        SetVariable("current_sockright_number", 0), SetVariable("current_clothing","sockright")] xalign 0.83 yalign 0.599 text_size 50
-
-    #text "accessories_count: [accessories_count] | current: [current_accessories_number]" xalign 0.025 yalign 0.2 size 20
-    text "Accessories" xcenter 0.7 yalign 0.675 size 38 
-    textbutton "<-" action [
-        SetVariable("current_accessories_number", next_item(current_accessories_number, accessories_count, -1,)),
-        SetVariable("current_clothing","accessories")
-        ]: 
-        sensitive (accessories_count > 0) xalign 0.6 yalign 0.675
-    textbutton "->" action [
-        SetVariable("current_accessories_number", next_item(current_accessories_number, accessories_count, 1,)),
-        SetVariable("current_clothing","accessories")
-        ]: 
-        sensitive (accessories_count > 0) xalign 0.8 yalign 0.675
-    textbutton "x" action [
-        SetVariable("current_accessories_number", 0), SetVariable("current_clothing","accessories")] xalign 0.83 yalign 0.675 text_size 50
-
     for item in get_clothes_layers():
         add item[1] at items
-    
-    textbutton "Randomize!" action  xcenter 0.7 yalign 0.81 text_size 72
-    textbutton "Done!" action ShowMenu("done") xcenter 0.7 yalign 0.81 text_size 72
+
+    textbutton "Clear!":
+        action [
+            SetVariable("current_hat_number", 0),
+            SetVariable("current_outerwear_number", 0),
+            SetVariable("current_top_number", 0),
+            SetVariable("current_undertop_number", 0),
+            SetVariable("current_bottom_number", 0),
+            SetVariable("current_sockleft_number", 0),
+            SetVariable("current_sockright_number", 0),
+            SetVariable("current_accessories_number", 0),
+        ]
+        xcenter 0.1 yalign 0.1 text_size 72
+    textbutton "Done!" action ShowMenu("done") xcenter 0.7 yalign 0.9 text_size 72
     textbutton "Save" action ShowMenu("save") xcenter 0.9 yalign 0.9 text_size 60
     textbutton "Load" action ShowMenu("load") xcenter 0.9 yalign 0.98 text_size 60
