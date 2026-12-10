@@ -833,20 +833,22 @@ init python:
 
     base = ["Peri","base.png","None","Pericat Original", "Peri is an angel!~", 0]
     ## FORMAT FOR ITEM CREATION:
-    ## ["name","filename.png","Closure","Source","AdditionalNotes",Layer,Multi-Sock (boolean)    
-    hat1 = ["Jellyfish Hat", "hat1.png", "None", "Pericat Original", None, 8]
+    ## ["name","filename.png","Closure","Source","AdditionalNotes",Rarity,Layer,Multi-Sock (boolean)    
+    hat1 = ["Jellyfish Hat", "hat1.png", "None", "Pericat Original", None,1,1,]
 
-    outerwear1 = ["Blue Sweater", "outerwear1.png", "None", "Pericat Original", None, 6]
+    outerwear1 = ["Blue Sweater", "outerwear1.png", "None", "Pericat Original", None,1,6]
+    outerwear1 = ["Pumpkin Hoodie", "outerwear2.png", "Velcro", "Melody Panic Creations", "Originally made for Mirror Mi",1,6]
+    outerwear1 = ["Arm Warmers", "outerwear3.png", "None", "Modified Mirror Mi \"Luna Skye\" Base", "Hard to pull over hands",1,1,]
 
-    top1 = ["Black Mesh Top", "top1.png", "Velcro on back (full length)", "Melody Panic Creations", None, 3]
-    top2 = ["White Lace Top", "top2.png", "Snap on back", "Pericat Original", "Often slides out of alignment due to loose chest connection.", 3]
-    top3 = ["White Strapless Top", "top3.png", "Velcro on back (full length)", "Huonghandmadedoll", None, 3]
-    top4 = ["Black Bodysuit", "top4.png", "Velcro on back", "Melody Panic Creations", "Fabric on backside occasionally sticks to the velcro.", 2]
+    top1 = ["Black Mesh Top", "top1.png", "Velcro on back (full length)", "Melody Panic Creations", None,1,3]
+    top2 = ["White Lace Top", "top2.png", "Snap on back", "Pericat Original", "Often slides out of alignment due to loose chest connection.",1,3]
+    top3 = ["White Strapless Top", "top3.png", "Velcro on back (full length)", "Huonghandmadedoll", None,1,3]
+    top4 = ["Black Bodysuit", "top4.png", "Velcro on back", "Melody Panic Creations", "Fabric on backside occasionally sticks to the velcro.",1,1]
 
-    bottom1 = ["Denim Shorts w/ Lace", "bottom1.png", "Velcro on back", "Modified Full jeans from Huonghandmadedoll", "Beware of doll's feet snagging the lace trim.", 4]
-    bottom2 = ["Black Shorts", "bottom2.png", "None", "Pericat Original", None, 4]
-    bottom3 = ["Pink Fluffy Pants", "bottom3.png", "None, Elastic Waistband", "Mattel - Barbie Cutie Reveal Pink Lamb", None, 4]
-    bottom4 = ["White Shorts with Lace", "bottom4.png", "None", "Pericat Original", "Low-waisted, so be careful pulling the shorts up too much! The folded hem is not sewn and needs adjustment each time it is put on.", 4]
+    bottom1 = ["Denim Shorts w/ Lace", "bottom1.png", "Velcro on back", "Modified Full jeans from Huonghandmadedoll", "Beware of doll's feet snagging the lace trim.",1,4]
+    bottom2 = ["Black Shorts", "bottom2.png", "None", "Pericat Original", None,1,4]
+    bottom3 = ["Pink Fluffy Pants", "bottom3.png", "None, Elastic Waistband", "Mattel - Barbie Cutie Reveal Pink Lamb", None,1,4]
+    bottom4 = ["White Shorts with Lace", "bottom4.png", "None", "Pericat Original", "Low-waisted, so be careful pulling the shorts up too much! The folded hem is not sewn and needs adjustment each time it is put on.",1,1,]
 
     sockleft1 = ["Blue-Triped OTK Sock", "sockleft1.png", "None", "Pericat Original", "Visible Cuff Folded Outward.\nNOT A PAIR.", 1, False]
     sockleft2 = ["White Thigh-High Sock", "sockleft2.png", "None", "Pericat Original", "NOT A PAIR.", 1, False]
@@ -856,8 +858,9 @@ init python:
     sockright2 = ["White Thigh-High Sock", "sockright2.png", "None", "Pericat Original", "NOT A PAIR.", 1, False]
     sockright3 = ["White Ankle Sock", "sockright3.png", "None", "Pericat Original", None, 1, True]
 
-    accessories1 = ["Pronoun Badge", "accessories1.png", "Lobster Clasp", "Pericat Original", None, 7]
-    accessories2 = ["Body Chains", "accessories2.png", "Lobster Clasp", "Pericat Original", "Extremely difficult to put on", 5]
+    accessories1 = ["Pronoun Badge", "accessories1.png", "Lobster Clasp", "Pericat Original", None,1,7]
+    accessories2 = ["Body Chains", "accessories2.png", "Lobster Clasp", "Pericat Original", "Extremely difficult to put on",1,5]
+    accessories3 = ["Leg Warmers", "accessories3.png", "None", "Pericat Original", None,1,5]
 
     hat = [hat1]
     outerwear = [outerwear1]
@@ -904,9 +907,22 @@ init python:
         return sorted(equipped, key=lambda item: item[5])
 
     def reset_clothes(listOfItems):
-        for itemToReset in listOfItems:
-            setattr(store, f"current_{itemToReset}_number", 0)
-
+        for currentItem in listOfItems:
+            setattr(store, f"current_{currentItem}_number", 0)
+    
+    def random_clothes(listOfItems):
+        for currentClothes in listOfItems:
+            currentVar = f"current_{currentClothes}_number"
+            rarityMultiplier = getattr(store, f"currentClothes{currentVar}"[6])
+            currentClothes[currentVar]
+            currentVal = getattr(store, currentVar)
+            countVal = getattr(store, f"{currentClothes}_count")
+            match currentClothes:
+                case "hat" | "outerwear" | "undertop" | "sockLeft" | "sockRight" | "accessories": 
+                    minValue = 0
+                case "top" "bottom":
+                    minValue = 1            
+            setattr(store, currentVar, renpy.random.randint(minValue, countVal))
 #Create dressup screen
 screen dressup():
     #imma be real i dont know how style_prefix works lol
@@ -918,50 +934,46 @@ screen dressup():
     for clothingButton in ItemsList:
         # Define variables for ease of reference.
         #The  
-        $ cur_var = f"current_{clothingButton}_number"
-        $ cur_val = getattr(store, cur_var)
-        $ count_val = getattr(store, f"{clothingButton}_count")
-        $ cur_yalign = 0.12 + (ItemsList.index(clothingButton) * 0.091)
+        $ currentVar = f"current_{clothingButton}_number"
+        $ currentVal = getattr(store, currentVar)
+        $ countVal = getattr(store, f"{clothingButton}_count")
+        $ currentyalign = 0.12 + (ItemsList.index(clothingButton) * 0.091)
 
         textbutton "<-":
             action [
-                SetVariable(cur_var, next_item(cur_val, count_val, -1)),
+                SetVariable(currentVar, next_item(currentVal, countVal, -1)),
                 SetVariable("current_clothing", clothingButton)
             ]
-            sensitive (count_val > 0)
-            xcenter 0.6 yalign cur_yalign
+            sensitive (countVal > 0)
+            xcenter 0.6 yalign currentyalign
 
-        text "[clothingButton.title()]" xcenter 0.7 yalign cur_yalign size 50
+        text "[clothingButton.title()]" xcenter 0.7 yalign currentyalign size 50
 
         textbutton "->":
             action [
-                SetVariable(cur_var, next_item(cur_val, count_val, 1)),
+                SetVariable(currentVar, next_item(currentVal, countVal, 1)),
                 SetVariable("current_clothing", clothingButton)
             ]
-            sensitive (count_val > 0)
-            xcenter 0.8 yalign cur_yalign
+            sensitive (countVal > 0)
+            xcenter 0.8 yalign currentyalign
 
         textbutton "X":
             action [
-                SetVariable(cur_var, 0),
+                SetVariable(currentVar, 0),
                 SetVariable("current_clothing", "None")
             ]
-            xcenter 0.84 yalign cur_yalign text_size 55
+            xcenter 0.84 yalign currentyalign text_size 55
     textbutton "Swap\nTops!":
         action [
             SetVariable("current_top_number", current_undertop_number), SetVariable("current_undertop_number", current_top_number)
         ]
         xcenter 0.9 ycenter 0.355 text_size 40
 
-    textbutton "Randomize!":
-        action [
-            SetVariable("current_top_number", current_undertop_number), SetVariable("current_undertop_number", current_top_number)
-        ]
-        xcenter 0.125 ycenter 0.25 text_size 55
     
     for item in get_clothes_layers():
         add item[1] at items
     textbutton "Clear\nSelection" action Function(reset_clothes, ItemsList) xcenter 0.125 yalign 0.075 text_size 55 text_textalign 0.5
+    textbutton "Randomize!" action Function(random_clothes, ItemsList) xcenter 0.125 ycenter 0.25 text_size 55
     textbutton "Done!" action ShowMenu("done") xcenter 0.7 yalign 0.9 text_size 72
     textbutton "Save" action ShowMenu("save") xcenter 0.9 yalign 0.9 text_size 60
     textbutton "Load" action ShowMenu("load") xcenter 0.9 yalign 0.98 text_size 60
